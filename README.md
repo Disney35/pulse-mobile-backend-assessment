@@ -1,68 +1,111 @@
-# Pulse — Mobile + Backend Engineering Assessment
 
-A compact paid-call demo built with **Node.js + TypeScript + SQLite** and **React Native + Expo**. Audio is mocked; no WebRTC or audio vendor is used. The server is the source of truth for wallet balance and billing.
+# 📱 Pulse – Mobile + Backend Engineering Assessment
 
-## Repository
+Hi! 👋
 
-- `backend/` — REST API, OTP, wallet, call lifecycle and server-side billing.
-- `mobile/` — Expo app with login, wallet, listener and in-call screens.
-- `NOTES.md` — design decisions and a manual AI correction.
+Welcome to my **Pulse** project!
 
-## Requirements
+Pulse is a simple paid audio-call application developed as part of the Mobile + Backend Engineering Assessment.
 
-- Node.js 20 or newer and npm.
-- Expo Go or an Android emulator. Android Studio is recommended for an emulator.
-- For a physical Android phone, phone and development computer must be on the same Wi-Fi network.
+In this application, users can log in using their phone number and OTP, add money to their wallet, and start a call with an available listener.
 
-## 1. Run the backend
+The wallet is charged based on the duration of the call. All billing calculations are handled by the backend.
+
+**Note:** Audio is mocked for this assessment. No real audio or video connection is created.
+
+## 🛠️ Technologies Used
+
+### 📱 Mobile Application
+- React Native
+- Expo
+- TypeScript
+- Expo Secure Store
+
+### ⚙️ Backend
+- Node.js
+- Express.js
+- TypeScript
+- SQLite
+- JWT Authentication
+- Jest for testing
+
+## 📂 Project Structure
+
+```text
+pulse/
+│
+├── backend/       # Backend API and billing logic
+├── mobile/        # React Native mobile application
+├── README.md      # Project documentation
+└── NOTES.md       # Design decisions and AI correction
+```
+
+## ✨ Main Features
+
+- 🔐 Login using phone number and OTP.
+- 💰 View wallet balance.
+- ➕ Add wallet credits using mock top-up.
+- 👩 View available listener Asha.
+- 📞 Start and end a call.
+- ⏱️ View call duration.
+- 💸 ₹1 charge per started minute.
+- 🔄 Automatic heartbeat every 15 seconds.
+- 🛑 Automatically end the call when the wallet cannot cover the next minute.
+- 🔒 Prevent duplicate billing for repeated heartbeats.
+
+## 🚀 How to Run the Project
+
+### 1. Requirements
+
+Install the following:
+
+- Node.js 20 or newer
+- npm
+- Android Studio or Android Emulator
+- Expo Go (for a physical phone)
+
+### 2. Run the Backend
+
+Open a terminal and execute:
 
 ```bash
 cd backend
 npm install
+```
+
+Create the environment file.
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Mac/Linux:**
+
+```bash
 cp .env.example .env
+```
+
+Start the backend:
+
+```bash
 npm run dev
 ```
 
-The API starts at `http://localhost:4000`. Check `http://localhost:4000/health`.
+Backend URL:
 
-The SQLite database is created automatically at `backend/pulse.sqlite`. It seeds:
-- Caller: `+910000000001`, initial balance ₹0.
-- Listener: `Asha` (`listener-asha`).
+`http://localhost:4000`
 
-### OTP login
+Health check:
 
-Request an OTP:
+`http://localhost:4000/health`
 
-```bash
-curl -X POST http://localhost:4000/api/auth/otp/request \
-  -H "Content-Type: application/json" \
-  -d '{"phone":"+910000000001"}'
-```
+The SQLite database is created automatically.
 
-In development the response includes `devOtp`. This is a mock SMS code; no real SMS is sent. Verify it:
+### 3. Run the Mobile Application
 
-```bash
-curl -X POST http://localhost:4000/api/auth/otp/verify \
-  -H "Content-Type: application/json" \
-  -d '{"phone":"+910000000001","code":"123456"}'
-```
-
-Use the returned bearer token for authenticated routes.
-
-### Top up
-
-```bash
-curl -X POST http://localhost:4000/api/wallet/topups \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"amount":5}'
-```
-
-Top-ups are mock credits only; there is no payment gateway.
-
-## 2. Run the mobile app
-
-In a second terminal:
+Open another terminal:
 
 ```bash
 cd mobile
@@ -70,71 +113,150 @@ npm install
 npx expo start
 ```
 
-- Android emulator: default API URL is `http://10.0.2.2:4000/api`.
-- Physical Android device: set `EXPO_PUBLIC_API_URL` to `http://YOUR_COMPUTER_LAN_IP:4000/api` before starting Expo.
-- iOS simulator: set `EXPO_PUBLIC_API_URL` to `http://localhost:4000/api`.
+For an Android emulator, the default API URL is:
 
-Example PowerShell command for a physical Android phone:
+`http://10.0.2.2:4000/api`
+
+For a physical Android phone, set `EXPO_PUBLIC_API_URL` to your computer's local IP address before starting Expo.
+
+Example PowerShell command:
 
 ```powershell
 $env:EXPO_PUBLIC_API_URL="http://192.168.1.10:4000/api"
 npx expo start
 ```
 
-The phone and computer must be on the same network, and the computer firewall must allow inbound TCP port 4000.
+Make sure your phone and computer are connected to the same Wi-Fi network.
 
-## 3. API summary
+## 👤 Demo Login Details
 
-All paths are prefixed with `/api`.
+The project includes a seeded demo caller.
 
-| Method | Path | Auth | Purpose |
-|---|---|---:|---|
-| POST | `/auth/otp/request` | No | Request mock OTP |
-| POST | `/auth/otp/verify` | No | Verify OTP and receive JWT |
-| GET | `/listeners` | No | List seeded listener |
-| GET | `/wallet` | Yes | Read wallet balance |
-| POST | `/wallet/topups` | Yes | Add mock wallet credits |
-| POST | `/calls` | Yes | Start call (`listener_id`) |
-| POST | `/calls/:id/heartbeat` | Yes | Reconcile elapsed time and billing |
-| GET | `/calls/:id` | Yes | Read call state |
-| POST | `/calls/:id/end` | Yes | Settle due billing and end call |
+| Detail | Value |
+|---|---|
+| Phone Number | `+910000000001` |
+| Initial Wallet Balance | ₹0 |
+| Listener Name | Asha |
+| Listener ID | `listener-asha` |
 
-Authenticated requests use `Authorization: Bearer <token>`.
+### 🔐 OTP Login
 
-## 4. Billing rules and implementation choice
+1. Enter the demo phone number.
+2. Request an OTP.
+3. Get the development OTP from the backend response.
+4. Enter the OTP in the application.
+5. Login successfully.
 
-- Currency is stored as integer paise to avoid floating-point money arithmetic.
-- The first ₹1 minute is debited atomically when a call connects. This is the documented first-minute debit choice.
-- The client sends a heartbeat immediately on entering the call screen and then every 15 seconds.
-- The server computes `ceil((server_now - started_at) / 60 seconds)` and reconciles any newly started minutes.
-- Each call/minute pair is unique in `wallet_transactions`, making repeated heartbeat requests idempotent.
-- If the wallet cannot fund the next started minute, the server ends the call with `endReason: insufficient_balance`.
-- The end-call endpoint also settles elapsed started minutes. This prevents a 61-second manual hang-up from escaping the second-minute charge just because the next 15-second heartbeat has not happened yet.
-- The server returns elapsed seconds and remaining wallet balance. The mobile app displays these values and does not calculate charges.
+No real SMS is sent. The OTP is mocked for development.
 
-## 5. Run tests
+## 💳 Wallet Top-Up
+
+The demo wallet starts with ₹0.
+
+1. Open the home screen.
+2. Enter an amount, such as ₹5.
+3. Tap the Top Up button.
+4. The wallet balance will be updated.
+
+This is a mock top-up. No real payment is processed.
+
+## 📞 How Billing Works
+
+The backend handles all billing calculations.
+
+- ₹1 is charged for every started minute.
+- The first minute is charged when the call connects.
+- The mobile application sends a heartbeat approximately every 15 seconds.
+- The backend calculates the actual call duration.
+- Repeated heartbeats in the same minute do not create duplicate charges.
+- The call automatically ends when the wallet cannot pay for the next minute.
+
+### 💰 Billing Examples
+
+| Call Duration | Total Charge |
+|---|---:|
+| 30 seconds | ₹1 |
+| 60 seconds | ₹1 |
+| 61 seconds | ₹2 |
+| 120 seconds | ₹2 |
+| 121 seconds | ₹3 |
+
+The mobile application only displays the balance and elapsed time returned by the backend. It does not calculate charges.
+
+## 🔗 Backend API Endpoints
+
+All API endpoints use the `/api` prefix.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/otp/request` | Request OTP |
+| POST | `/auth/otp/verify` | Verify OTP |
+| GET | `/listeners` | Get available listeners |
+| GET | `/wallet` | Get wallet balance |
+| POST | `/wallet/topups` | Add wallet credits |
+| POST | `/calls` | Start a call |
+| POST | `/calls/:id/heartbeat` | Update call and billing status |
+| GET | `/calls/:id` | Get call details |
+| POST | `/calls/:id/end` | End a call |
+
+Authenticated APIs require a JWT bearer token.
+
+## 🧪 Running Tests
+
+Open the backend folder:
 
 ```bash
 cd backend
+```
+
+Run the tests:
+
+```bash
 npm test
 ```
 
-The billing tests use a real in-memory SQLite database and a controllable server clock. They cover:
-1. Two heartbeats during the same minute produce only one debit.
-2. A call with no funds for the next minute auto-ends without an extra debit.
-3. A manual hang-up at 61 seconds settles the second started minute.
+The automated tests cover:
 
-## 6. Demo recording (3–5 minutes)
+1. Duplicate heartbeats in the same minute should create only one charge.
+2. A call should automatically end when the wallet reaches zero, without an extra debit.
+3. A manual hang-up at 61 seconds should correctly charge ₹2.
 
-1. Start backend and mobile app.
-2. Log in as `+910000000001` using the development OTP shown in the API response.
-3. Show the initial ₹0 wallet.
-4. Top up ₹5.
-5. Start a call with Asha.
-6. Show the server-reported timer and balance.
-7. End the call, or demonstrate the zero-balance auto-end by topping up only ₹1 before starting another call.
-8. Mention that audio is intentionally mocked and that billing is enforced by the backend.
+## 🧠 Design Decisions
 
-## Notes
+- The backend is the source of truth for billing.
+- Wallet amounts are stored in paise to avoid floating-point calculation issues.
+- The first minute is charged when the call connects.
+- Duplicate billing is prevented using a unique call and billing-minute combination.
+- The backend automatically ends calls when the balance is insufficient.
+- SQLite is used to keep the project simple and easy to run.
 
-This is an assessment/demo implementation, not a production telephony or payment service. Before production use, add durable production secrets, rate limiting, TLS, stronger abuse controls, operational logging, migrations/backups and a real payment reconciliation process. Never expose the development OTP field in production.
+For more details, please check **NOTES.md**.
+
+## 🎥 Project Demo
+
+The demo recording covers:
+
+1. OTP login.
+2. Wallet balance and top-up.
+3. Starting a call with Asha.
+4. Showing the call timer and wallet deduction.
+5. Ending the call.
+6. Backend billing logic and automated tests.
+
+## ⚠️ Project Limitations
+
+This is an assessment project, not a production-ready calling or payment application.
+
+- No real audio connection is created.
+- No real SMS is sent.
+- Wallet top-up is mocked.
+- Development OTP is only for testing.
+- Production security and real payment integration would require additional work.
+
+## 🙏 Thank You
+
+Thank you for taking the time to review my project!
+
+I enjoyed building Pulse and learning more about mobile application development, backend APIs, wallet management, and server-side billing.
+
+**Built with ❤️ as part of the Mobile + Backend Engineering Assessment.**
