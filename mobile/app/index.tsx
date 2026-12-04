@@ -1,0 +1,2 @@
+import React,{useState} from 'react';import {LoginScreen} from '../src/screens/LoginScreen';import {HomeScreen} from '../src/screens/HomeScreen';import {CallScreen} from '../src/screens/CallScreen';import {useApp} from '../src/context/AppContext';
+export default function Index(){const {user}=useApp();const [callId,setCallId]=useState<string|null>(null);if(!user)return <LoginScreen/>;if(callId)return <CallScreen callId={callId} onFinish={()=>setCallId(null)}/>;return <HomeScreen onCall={setCallId}/>}

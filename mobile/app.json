@@ -1,0 +1,1 @@
+{"expo":{"name":"Pulse","slug":"pulse-paid-calls","scheme":"pulse","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"dark","newArchEnabled":true,"plugins":["expo-router","expo-secure-store"],"android":{"package":"com.assessment.pulse"},"ios":{"bundleIdentifier":"com.assessment.pulse"}}}

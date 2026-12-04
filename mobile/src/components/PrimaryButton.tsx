@@ -1,0 +1,3 @@
+import React from 'react';import {Pressable,Text,ActivityIndicator,StyleSheet} from 'react-native';
+export function PrimaryButton({title,onPress,disabled,loading}:{title:string;onPress:()=>void;disabled?:boolean;loading?:boolean}){return <Pressable onPress={onPress} disabled={disabled||loading} style={[s.button,(disabled||loading)&&s.disabled]}>{loading?<ActivityIndicator color="#07111f"/>:<Text style={s.text}>{title}</Text>}</Pressable>}
+const s=StyleSheet.create({button:{backgroundColor:'#7ce7c5',padding:16,borderRadius:14,alignItems:'center'},disabled:{opacity:.5},text:{color:'#07111f',fontSize:16,fontWeight:'800'}});
